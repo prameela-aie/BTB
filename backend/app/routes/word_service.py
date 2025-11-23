@@ -90,4 +90,7 @@ def fetch_spell_mastery_words(db: Session, grade_level: str = None):
     # Fetch final word objects
     words = db.query(Word).filter(Word.id.in_(selected_ids)).all()
 
+    # Shuffle the list to randomize order
+    random.shuffle(words)
+    
     return words

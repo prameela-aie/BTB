@@ -436,9 +436,9 @@
         <!-- Controls -->
         <div class="controls">
             <select id="gradeLevel">
-                <option value="">All Grades</option>
+                <option value="">Quiz Type</option>
                 {% for grade in grade_levels %}
-                <option value="{{ grade }}">{{ 'Grade ' ~ grade }}</option>
+                <option value="{{ grade }}">{{ '-> ' ~ grade }}</option>
                 {% endfor %}
             </select>
             <button onclick="goTo('spell_mastery')">Go to Spell Mastery 💎🪄</button>

@@ -141,7 +141,7 @@ def check_word(req: CheckWordRequest, db: Session = Depends(get_db)):
 
     # 2. Compare the user's input (case-insensitive) with the correct word
     #is_correct = req.user_input.strip().lower() == word.word.lower()
-    print(is_correct)
+    #print(is_correct)
 
     # 3. Create a new UserActivity record
     activity = UserActivity(
@@ -172,13 +172,13 @@ def check_word(req: CheckWordRequest, db: Session = Depends(get_db)):
 @router.post("/user_activity")
 def record_activity(activity: user_activity.UserActivitySchema, db: Session = Depends(get_db)):
     logger.info("POST /user_activity received: %s", activity)
-    print("Received activity raw:", activity)  # debug
+    #print("Received activity raw:", activity)  # debug
 
     try:
         # Convert Pydantic model to dict and exclude None so DB server_defaults are preserved
         activity_dict = activity.model_dump(exclude_none=True)
         logger.debug("activity dict: %s", activity_dict)
-        print("Activity dict ->", activity_dict)  # debug
+        #print("Activity dict ->", activity_dict)  # debug
 
         # Basic existence checks to avoid FK errors
         user_exists = db.query(User).filter(User.id == activity_dict.get("user_id")).first()
@@ -198,7 +198,7 @@ def record_activity(activity: user_activity.UserActivitySchema, db: Session = De
         db.refresh(new_activity)
 
         logger.info("✅ Saved activity id: %s", new_activity.id)
-        print("✅ Saved activity id:", new_activity.id)
+        #print("✅ Saved activity id:", new_activity.id)
 
         return {"status": "success", "activity_id": new_activity.id}
 

@@ -58,5 +58,4 @@ def load_words_from_csv(file_path: str):
 
 
 if __name__ == "__main__":
-    load_words_from_csv("/Users/ashok/Documents/AAI/BTB-main/backend/app/data/word.csv")
-    #/Users/ashok/Documents/AAI/BTB-main/backend/app/data
+    load_words_from_csv("/Users/ashok/Documents/AAI/LocalRepo/BTB/backend/app/data/word.csv")

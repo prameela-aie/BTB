@@ -36,8 +36,8 @@ def calculate_rewards(db: Session, user_id: int):
     total_wrong = db.query(func.count()).filter(
         UserActivity.user_id == user_id, UserActivity.is_correct == False
     ).scalar() or 0
-    print('/n')
-    print("total_correct:", total_correct, "total_wrong:", total_wrong)
+    #print('/n')
+    #print("total_correct:", total_correct, "total_wrong:", total_wrong)
     # Diamond logic
     #diamonds = total_correct - (2 * total_wrong)
     diamonds = total_correct - ( total_wrong)
@@ -66,7 +66,7 @@ def get_dashboard_data(db: Session, user_id: int):
     )
     
     # Debug: Check if we have activities
-    print(f"[DEBUG] Total activities found: {len(all_activities)}")
+    #print(f"[DEBUG] Total activities found: {len(all_activities)}")
     
     # --- Streak Dates (Green) - Distinct dates with at least one correct activity ---
     correct_dates_set = set()
@@ -88,12 +88,12 @@ def get_dashboard_data(db: Session, user_id: int):
                 
                 if activity.is_correct:
                     correct_dates_set.add(date_str)
-                    print(f"[DEBUG] Added correct date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
+                    #print(f"[DEBUG] Added correct date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
                 else:
                     incorrect_dates_set.add(date_str)
-                    print(f"[DEBUG] Added incorrect date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
+                    #print(f"[DEBUG] Added incorrect date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
             except Exception as e:
-                print(f"[ERROR] Failed to process timestamp {activity.timestamp}: {e}")
+                #print(f"[ERROR] Failed to process timestamp {activity.timestamp}: {e}")
                 continue
     
     streak_dates = sorted(list(correct_dates_set))
@@ -109,11 +109,11 @@ def get_dashboard_data(db: Session, user_id: int):
     failed_dates = sorted(list(set(failed_dates_from_calc + incorrect_dates_only)))
     
     # Debug output
-    print(f"[DEBUG] Streak dates (green): {streak_dates}")
-    print(f"[DEBUG] Failed dates count: {len(failed_dates)}")
-    print(f"[DEBUG] Incorrect dates only: {incorrect_dates_only}")
-    print(f"[DEBUG] Total correct activities: {sum(1 for a in all_activities if a.is_correct)}")
-    print(f"[DEBUG] Total incorrect activities: {sum(1 for a in all_activities if not a.is_correct)}")
+    #print(f"[DEBUG] Streak dates (green): {streak_dates}")
+    #print(f"[DEBUG] Failed dates count: {len(failed_dates)}")
+    #print(f"[DEBUG] Incorrect dates only: {incorrect_dates_only}")
+    #print(f"[DEBUG] Total correct activities: {sum(1 for a in all_activities if a.is_correct)}")
+    #print(f"[DEBUG] Total incorrect activities: {sum(1 for a in all_activities if not a.is_correct)}")
     # --- Totals ---
     total_correct = (
         db.query(func.count())
