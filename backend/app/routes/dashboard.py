@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import func, case, distinct
+from sqlalchemy.sql import func as sql_func
+from sqlalchemy import func, case, distinct, cast, String
 from app.models import UserActivity, Word
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 def calculate_failed_dates(streak_dates, start_from="2025-08-01"):
     """Compute failed (non-streak) dates from start_from up to yesterday."""
@@ -46,17 +48,72 @@ def calculate_rewards(db: Session, user_id: int):
 
     return diamonds, rubies
 
-
 def get_dashboard_data(db: Session, user_id: int):
     """Return all dashboard data needed for frontend, safely handling None values."""
-
-    # --- Fetch user activity ---
-    activities = db.query(UserActivity).filter(UserActivity.user_id == user_id).all()
-
-    # --- Streak Dates ---
-    streak_dates = [a.timestamp.strftime("%Y-%m-%d") for a in activities if a.timestamp]
-    failed_dates = calculate_failed_dates(streak_dates, start_from="2025-08-01")
-
+    from zoneinfo import ZoneInfo
+    from datetime import timezone as dt_timezone
+    
+    eastern = ZoneInfo("America/New_York")
+    
+    # --- Fetch all activities and process in Python (most reliable) ---
+    all_activities = (
+        db.query(UserActivity)
+        .filter(
+            UserActivity.user_id == user_id,
+            UserActivity.timestamp.isnot(None)
+        )
+        .all()
+    )
+    
+    # Debug: Check if we have activities
+    print(f"[DEBUG] Total activities found: {len(all_activities)}")
+    
+    # --- Streak Dates (Green) - Distinct dates with at least one correct activity ---
+    correct_dates_set = set()
+    incorrect_dates_set = set()
+    
+    for activity in all_activities:
+        if activity.timestamp:
+            try:
+                # Convert timestamp to Eastern timezone, then extract date
+                if activity.timestamp.tzinfo is None:
+                    # If naive, assume it's UTC and convert to Eastern
+                    ts_eastern = activity.timestamp.replace(tzinfo=dt_timezone.utc).astimezone(eastern)
+                else:
+                    # If timezone-aware, convert to Eastern
+                    ts_eastern = activity.timestamp.astimezone(eastern)
+                
+                # Extract date in Eastern timezone
+                date_str = ts_eastern.date().strftime("%Y-%m-%d")
+                
+                if activity.is_correct:
+                    correct_dates_set.add(date_str)
+                    print(f"[DEBUG] Added correct date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
+                else:
+                    incorrect_dates_set.add(date_str)
+                    print(f"[DEBUG] Added incorrect date: {date_str} (timestamp: {activity.timestamp}, is_correct: {activity.is_correct})")
+            except Exception as e:
+                print(f"[ERROR] Failed to process timestamp {activity.timestamp}: {e}")
+                continue
+    
+    streak_dates = sorted(list(correct_dates_set))
+    
+    # --- Failed Dates (Red) - Dates with only incorrect activities or no activities ---
+    # Remove dates that have both correct and incorrect activities (they should be green)
+    incorrect_dates_only = [d for d in sorted(incorrect_dates_set) if d not in streak_dates]
+    
+    # Also get dates with no activities
+    failed_dates_from_calc = calculate_failed_dates(streak_dates, start_from="2025-08-01")
+    
+    # Combine: dates with only incorrect activities + dates with no activities
+    failed_dates = sorted(list(set(failed_dates_from_calc + incorrect_dates_only)))
+    
+    # Debug output
+    print(f"[DEBUG] Streak dates (green): {streak_dates}")
+    print(f"[DEBUG] Failed dates count: {len(failed_dates)}")
+    print(f"[DEBUG] Incorrect dates only: {incorrect_dates_only}")
+    print(f"[DEBUG] Total correct activities: {sum(1 for a in all_activities if a.is_correct)}")
+    print(f"[DEBUG] Total incorrect activities: {sum(1 for a in all_activities if not a.is_correct)}")
     # --- Totals ---
     total_correct = (
         db.query(func.count())

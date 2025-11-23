@@ -1,6 +1,6 @@
 # app/routes/spell_mastery.py
 from fastapi import APIRouter, Request, Depends, Form, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from sqlalchemy import func  
@@ -16,8 +16,9 @@ import os
 import hashlib
 import random
 from datetime import datetime
-from pytz import timezone
+from zoneinfo import ZoneInfo
 import logging
+import json
 from sqlalchemy.exc import SQLAlchemyError
 
 logger = logging.getLogger(__name__)
@@ -25,8 +26,19 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 
+
+templates.env.filters['tojson'] = lambda value: json.dumps(value)
+
 @router.get("/spell_mastery")
-def spell_mastery(request: Request, grade_level: str = None, db: Session = Depends(get_db)):
+def spell_mastery(request: Request, grade_level: str = None, 
+                  user = Depends(require_login),
+                  db: Session = Depends(get_db)):
+    # Check if user is authenticated
+    if isinstance(user, RedirectResponse):
+        return user  # redirect to login if not authenticated
+    
+    user_id = user.get("id")
+    
     # Fetch all words (optional, for template)
     words_query = db.query(Word).all()
     words = [
@@ -52,12 +64,12 @@ def spell_mastery(request: Request, grade_level: str = None, db: Session = Depen
             "language_origin": w.language_origin or "",
             "definition": w.definition or "",
             "example": w.example or "",
-            "root_word": w.root_word or ""
+            "root_word": w.root_word or "",
+            "prefixes_suffixes": w.prefixes_suffixes or "",
+            "bee_level": w.bee_level or ""
         } 
         for w in words_selected
     ]
-
-    total_words = len(words)
 
     return templates.TemplateResponse(
         "spell_mastery.html",
@@ -65,7 +77,8 @@ def spell_mastery(request: Request, grade_level: str = None, db: Session = Depen
             "request": request,
             "words": words,
             "words_selected": words_selected_dict,
-            "total_words": total_words
+            "total_words": len(words_selected_dict),
+            "user_id": user_id  # Pass user_id to template
         }
     )
 
@@ -94,7 +107,7 @@ class CheckWordRequest(BaseModel):
     user_id: int = 3  # default to 3
 
 # US/Eastern timezone object
-eastern = timezone("US/Eastern")
+eastern = ZoneInfo("America/New_York")
 
 # -------------------------------
 # Route to check user's spelling

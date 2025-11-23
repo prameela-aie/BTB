@@ -14,6 +14,7 @@ from app import schemas, models
 from app.schemas.word import WordSchema
 import os
 from app.routes.dashboard import get_dashboard_data
+from jinja2 import Environment
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -76,7 +77,6 @@ def get_word(word_id: int, db: Session = Depends(get_db)):
 def get_random_word(db: Session = Depends(get_db)):
     word = db.query(models.Word).order_by(models.func.random()).first()
     return word
-
 
 @app.get("/logout")
 async def logout(response: Response):

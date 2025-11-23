@@ -2,200 +2,272 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Spell Mastery 💎</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Comic+Neue:wght@700&display=swap');
 
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Comic+Neue:wght@700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* -------------------- Visual theme -------------------- */
+        /* Unicorn Dream Gradient background */
         body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(120deg, #ffe6f0, #fff0e6);
+            font-family: 'Comfortaa', sans-serif;
             margin: 0;
             padding: 0;
-            text-align: center;
-            overflow-x: hidden;
             min-height: 100vh;
-            position: relative;
+            background: radial-gradient(1000px 600px at 10% 20%, #f7e6ff 0%, transparent 20%),
+                radial-gradient(900px 500px at 90% 80%, #ffe6f5 0%, transparent 20%),
+                linear-gradient(120deg, #fef3ff 0%, #fff7f0 50%, #f0f8ff 100%);
+            overflow: hidden;
         }
 
         h2 {
-            font-family: 'Comic Neue', cursive;
+            font-family: 'Comfortaa', cursive;
             color: #d6336c;
-            font-size: 32px;
-            margin-top: 30px;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-        }
-
-        .container {
-            background: #fff5f8;
-            width: 85%;
-            max-width: 700px;
-            margin: 40px auto;
-            padding: 30px;
-            border-radius: 25px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin: 12px 0;
+            font-size: 30px;
+            text-align: center;
+            z-index: 5;
             position: relative;
         }
 
-        .scoreboard {
+        /* -------------------- Layout -------------------- */
+        #gameWrapper {
+            position: relative;
+            width: 100%;
+            height: calc(100vh - 84px);
+            /* leave room for title + padding */
+            display: block;
+            box-sizing: border-box;
+            padding: 10px 20px 30px 20px;
+        }
+
+        /* the stage that holds center game (absolute) and right panel (anchored) */
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Game container (we will animate its transform to slide) */
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            /* centered at start */
+            width: 720px;
+            max-width: calc(100% - 40px);
+            height: 86%;
+            background: #fff5f8;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 22px;
+            overflow: auto;
+            z-index: 4;
+            transition: transform 600ms cubic-bezier(.22, .9, .3, 1);
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 600;
-            color: #d6336c;
-            margin-bottom: 15px;
-            font-size: 18px;
             flex-direction: column;
+            align-items: center;
+        }
+
+        /* Right-side panel (Word Details) anchored to right */
+        #wordDetailsPanel {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%) scale(0.95);
+            width: 540px;
+            max-width: calc(100% - 40px);
+            height: 86%;
+            background: #fff0f5;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            opacity: 0;
+            transition: opacity 400ms ease, transform 500ms ease;
+            z-index: 3;
+        }
+
+        #wordDetailsPanel.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1.02);
+        }
+
+        #wordDetailsPanel h3 {
+            margin-top: 0;
+            font-family: 'Comfortaa', cursive;
+            color: #d6336c;
+        }
+
+        #wordDetailsPanel p {
+            margin: 10px 0;
+        }
+
+        #wordDetailsPanel .label {
+            font-weight: 700;
+            color: #d6336c;
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
         }
 
         #diamondsBarContainer {
-            position: relative;
             width: 300px;
-            height: 30px;
-            background: #ffe0f0;
-            border-radius: 15px;
-            margin: 10px auto;
+            height: 34px;
+            background: linear-gradient(180deg, #fff0f8, #ffe6f0);
+            border-radius: 18px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            box-sizing: border-box;
         }
 
         #diamondMoving {
             position: absolute;
-            top: 2px;
             left: 0;
+            top: 2px;
             font-size: 24px;
+            transition: left 300ms linear;
         }
 
         #diamondCount {
-            position: absolute;
-            top: -28px;
-            left: 0;
-            font-weight: bold;
+            margin-top: 6px;
+            font-weight: 700;
             color: #c71585;
         }
 
+        /* Timer */
         #timerContainer {
             width: 100%;
-            height: 20px;
+            height: 18px;
             background: #ffd6e8;
-            border-radius: 10px;
-            margin: 10px auto;
+            border-radius: 9px;
+            margin-top: 10px;
             position: relative;
         }
 
         #timerBar {
-            height: 100%;
             width: 100%;
+            height: 100%;
             background: #d6336c;
-            border-radius: 10px;
+            border-radius: 9px;
             transition: width 1s linear;
         }
 
         #timerText {
             position: absolute;
             width: 100%;
-            text-align: center;
             top: 0;
             left: 0;
-            font-weight: bold;
-            color: white;
+            text-align: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* Inputs & Buttons */
+        .controls {
+            margin-top: 10px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
         }
 
         input[type="text"] {
-            width: 80%;
+            width: 85%;
             padding: 12px;
             border: 2px solid #ffcce6;
             border-radius: 12px;
             font-size: 18px;
-            text-align: center;
-            margin-top: 15px;
-            transition: 0.3s;
         }
 
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #d6336c;
-            box-shadow: 0 0 6px rgba(214, 51, 108, 0.4);
+        .smallBtns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         button {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: none;
             background: #d6336c;
             color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.3s;
-            margin: 5px;
         }
 
-        button:hover {
-            background: #a0264f;
+        button.secondary {
+            background: #ff66a3;
         }
 
-        .word-details {
-            margin-top: 25px;
-            background: #ffe6f0;
-            border-radius: 15px;
-            padding: 20px;
-            text-align: left;
-            display: none;
+        button.green {
+            background: #28a745;
         }
 
-        .label {
-            font-weight: bold;
-            color: #d6336c;
+        button.red {
+            background: #ff4444;
         }
 
-        .value {
-            color: #ff66a3;
+        #result {
+            margin-top: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            min-height: 24px;
         }
 
-        .result {
-            font-size: 20px;
-            margin-top: 15px;
-            font-weight: 600;
-        }
-
-        .result.correct {
-            color: #28a745;
-        }
-
-        .result.incorrect {
-            color: #ff4444;
-        }
-
+        /* home */
         #back-home-btn {
             position: fixed;
             bottom: 20px;
             right: 20px;
-            background-color: #ff66a3;
+            background: #ff66a3;
             color: white;
-            padding: 10px 15px;
+            padding: 10px 14px;
             border-radius: 10px;
             text-decoration: none;
-            font-weight: 600;
+            z-index: 8;
         }
 
-        .sparkle-diamond {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: white;
-            border-radius: 50%;
-            opacity: 0.8;
-            animation: floatDiamond 1.2s ease-out forwards;
+        /* diamond flying style (created dynamically) */
+        .flying-diamond {
+            position: fixed;
+            pointer-events: none;
+            font-size: 20px;
+            transform: translate3d(0, 0, 0);
+            will-change: transform, opacity;
+            z-index: 2000;
         }
 
-        @keyframes floatDiamond {
-            0% {
-                transform: scale(1);
-                opacity: 1;
+        /* small sparkle glow helpers used inline in JS (no CSS animation required) */
+
+        @media (max-width: 1000px) {
+
+            /* reduce sizes on narrow screens */
+            .container {
+                width: 90%;
+                height: 78%;
             }
 
-            100% {
-                transform: translateY(-15px) scale(0.5);
-                opacity: 0;
+            #wordDetailsPanel {
+                display: none;
             }
+
+            /* keep details hidden on very small screens to avoid clutter - but code still works */
         }
     </style>
 </head>
@@ -203,204 +275,474 @@
 <body>
     <h2>✨ Spell Mastery 💎</h2>
 
-    <div class="container">
-        <div class="scoreboard">
-            <div id="diamondsBarContainer">
-                <div id="diamondMoving">💎</div>
-                <div id="diamondCount">0 💎</div>
+    <!-- Start Modal -->
+    <div id="startModal"
+        style="position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.85); z-index:10000;">
+        <div
+            style="background:#ffe6f0; padding:28px; border-radius:20px; box-shadow:0 8px 30px rgba(0,0,0,0.15); text-align:center; width:360px;">
+            <h2 style="font-family:'Comfortaa', cursive; color:#d6336c; margin:0 0 6px 0;">🌟 Spell Adventure! 🌟</h2>
+            <p style="color:#c71585; font-size:16px; margin:6px 0 16px 0;">Are you ready to start your magical spelling
+                journey?</p>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button id="startYes" class="green" style="padding:10px 16px;">Yes! Let's Go</button>
+                <button id="startNo" class="red" style="padding:10px 16px;">No, Go Back</button>
             </div>
-
-            <div id="timerContainer">
-                <div id="timerBar"></div>
-                <div id="timerText">02:00</div>
-            </div>
         </div>
-
-        <h3 id="progress">Word 1 of {{ total_words }}</h3>
-
-        <div style="margin:20px 0;">
-            <button onclick="playWord()">🔊 Play Word</button>
-        </div>
-
-        <div style="margin:15px 0;">
-            <button onclick="playField('definition')">🔊 Play Definition</button>
-            <button onclick="playField('origin')">🔊 Play Origin</button>
-            <button onclick="playField('part_of_speech')">🔊 Play Part of Speech</button>
-            <button onclick="playField('example')">🔊 Play Example</button>
-        </div>
-
-        <input type="text" id="userInput" placeholder="Type your spelling here..." />
-        <br />
-        <button id="checkBtn">Check</button>
-
-        <div id="result" class="result"></div>
-        <div id="wordDetails" class="word-details"></div>
-        <button id="nextBtn" onclick="nextWord()" style="display:none;">Next ➡️</button>
     </div>
 
-    <a href="/landing" id="back-home-btn">🏠 Home</a>
+    <!-- Stage -->
+    <div id="gameWrapper">
+        <div class="stage">
+
+            <!-- Game container (centered initially) -->
+            <div class="container" id="gameContainer">
+                <div class="scoreboard">
+                    <div id="diamondsBarContainer">
+                        <div id="diamondMoving">💎</div>
+                    </div>
+                    <div id="diamondCount">0 💎</div>
+
+                    <div id="timerContainer" style="width:90%;">
+                        <div id="timerBar"></div>
+                        <div id="timerText">02:00</div>
+                    </div>
+                </div>
+
+                <h3 id="progress" style="margin-top:10px;">Word 1 of {{ words_selected|length }}</h3>
+
+                <div class="smallBtns" style="margin-top:6px;">
+                    <button onclick="playWord()">🔊 Play Word</button>
+                </div>
+
+                <div class="smallBtns">
+                    <button onclick="playField('definition')" class="secondary">Definition 🔊</button>
+                    <button onclick="playField('origin')" class="secondary">Origin 🔊</button>
+                    <button onclick="playField('part_of_speech')" class="secondary">Part of Speech 🔊</button>
+                    <button onclick="playField('example')" class="secondary">Example 🔊</button>
+                </div>
+
+                <div class="controls">
+                    <input id="userInput" type="text" placeholder="Type the spelling…" autocomplete="off"
+                        autocorrect="off" autocapitalize="none" spellcheck="false" />
+                    <div style="display:flex; gap:10px; align-items:center; justify-content:center; width:100%;">
+                        <button id="checkBtn">Check</button>
+                        <button id="nextBtn" style="display:none;">Next ➡️</button>
+                    </div>
+                    <div id="result"></div>
+                </div>
+            </div>
+
+            <!-- Word Details Panel on the right -->
+            <div id="wordDetailsPanel" aria-hidden="true">
+                <h3>Word Details</h3>
+                <div id="wordDetailsContent"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <a id="back-home-btn" href="/landing">🏠 Home</a>
+
+    <!-- Words JSON -->
+    <script id="words-data" type="application/json">
+        {{ words_selected | tojson | safe }}
+    </script>
 
     <script>
-        const words_selected = {{ words_selected | tojson }};
-        const user_id = 3; // default user id
+        // -------------------- Game data & state --------------------
+        const words = JSON.parse(document.getElementById("words-data").textContent || "[]");
+        console.log("Words loaded:", words); // Debug: verify words have 'id' field
+
         let current = 0;
         let diamonds = 0;
         const maxDiamonds = 25;
         let timeLeft = 120;
-        let timer;
-        let rewardLocked = false;
+        let timer = null;
 
+        // elements
+        const container = document.getElementById("gameContainer");
+        const detailsPanel = document.getElementById("wordDetailsPanel");
+        const wordDetailsContent = document.getElementById("wordDetailsContent");
+        const diamondCountEl = document.getElementById("diamondCount");
+        const diamondMoving = document.getElementById("diamondMoving");
+        const diamondsBarContainer = document.getElementById("diamondsBarContainer");
+        const progressEl = document.getElementById("progress");
+        const resultEl = document.getElementById("result");
+        const userInput = document.getElementById("userInput");
+        const checkBtn = document.getElementById("checkBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const timerBar = document.getElementById("timerBar");
+        const timerText = document.getElementById("timerText");
+
+        // -------------------- Audio helpers --------------------
+        function playAudio(text) {
+            if (!text) return;
+            // uses server TTS endpoint in original app - keep same path
+            try {
+                const audio = new Audio(`/tts/?text=${encodeURIComponent(text)}`);
+                audio.play();
+            } catch (e) { /* ignore */ }
+        }
+
+        function playWord() {
+            if (!words.length) return;
+            playAudio(words[current].word);
+        }
+
+        function playField(field) {
+            if (!words.length) return;
+            const w = words[current];
+            let text = "";
+            if (field === "definition") text = "Definition: " + w.definition;
+            if (field === "origin") text = "Origin: " + w.language_origin;
+            if (field === "part_of_speech") text = "Part of speech: " + w.part_of_speech;
+            if (field === "example") text = "Example: " + w.example;
+            playAudio(text);
+        }
+
+        // -------------------- Timer --------------------
         function startTimer() {
+            clearInterval(timer);
+            timeLeft = 120;
+            updateTimerUI();
             timer = setInterval(() => {
                 timeLeft--;
-                const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-                const seconds = String(timeLeft % 60).padStart(2, '0');
-                document.getElementById('timerText').innerText = `${minutes}:${seconds}`;
-                document.getElementById('timerBar').style.width = (timeLeft / 120 * 100) + '%';
+                updateTimerUI();
                 if (timeLeft <= 0) {
                     clearInterval(timer);
-                    document.getElementById('result').innerText = "⏰ Time’s up!";
-                    document.getElementById('result').className = "result incorrect";
-                    document.getElementById('wordDetails').style.display = 'block';
-                    rewardLocked = true;
-                    recordActivity("", false); // record time-out
+                    showIncorrect("⏰ Time’s up!");
                 }
             }, 1000);
         }
 
-        function playAudio(text) {
-            if (!text) return;
-            const audio = new Audio(`/tts/?text=${encodeURIComponent(text)}`);
-            audio.play();
+        function updateTimerUI() {
+            const pct = Math.max(0, (timeLeft / 120) * 100);
+            timerBar.style.width = pct + "%";
+            const mm = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+            const ss = String(timeLeft % 60).padStart(2, '0');
+            timerText.textContent = `${mm}:${ss}`;
         }
 
-        function playWord() {
-            const w = words_selected[current];
-            if (w) playAudio(w.word);
-        }
-
-        function playField(field) {
-            const w = words_selected[current];
-            if (!w) return;
-            let text = "";
-            switch (field) {
-                case 'definition': text = "Definition: " + w.definition; break;
-                case 'origin': text = "Origin: " + w.language_origin; break;
-                case 'part_of_speech': text = "Part of Speech: " + w.part_of_speech; break;
-                case 'example': text = "Example: " + w.example; break;
-            }
-            playAudio(text);
-        }
-
-        function updateDiamondMoving() {
-            const diamond = document.getElementById("diamondMoving");
-            const barContainer = document.getElementById("diamondsBarContainer");
-            const barWidth = barContainer.offsetWidth - 24;
-            const leftPos = Math.min((diamonds / maxDiamonds) * barWidth, barWidth);
-            diamond.style.left = leftPos + "px";
-            document.getElementById("diamondCount").innerText = diamonds + " 💎";
-
-            const sparkle = document.createElement('div');
-            sparkle.classList.add('sparkle-diamond');
-            sparkle.style.left = (leftPos + Math.random() * 20 - 10) + "px";
-            sparkle.style.top = (Math.random() * 10 + 5) + "px";
-            barContainer.appendChild(sparkle);
-            setTimeout(() => sparkle.remove(), 1200);
-        }
-
-        function showDetails(word) {
-            const div = document.getElementById('wordDetails');
-            div.innerHTML = `
-                <p><span class="label">Word:</span> <span class="value">${word.word}</span></p>
-                <p><span class="label">Definition:</span> ${word.definition}</p>
-                <p><span class="label">Origin:</span> ${word.language_origin}</p>
-                <p><span class="label">Part of Speech:</span> ${word.part_of_speech}</p>
-                <p><span class="label">Example:</span> ${word.example}</p>`;
-            div.style.display = 'block';
-        }
-
-        async function recordActivity(userInput, isCorrect) {
-            const word = words_selected[current];
-            try {
-                await fetch('/user_activity', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user_id,
-                        word_id: word.id,
-                        user_input: userInput,
-                        is_correct: isCorrect
-                    })
-                });
-            } catch (err) {
-                console.error("Error recording activity:", err);
-            }
-        }
-
+        // -------------------- Spelling check --------------------
         async function checkSpelling() {
-            if (rewardLocked) return;
-            rewardLocked = true;
-
-            const userInput = document.getElementById('userInput').value.trim().toLowerCase();
-            const word = words_selected[current];
-            const resultEl = document.getElementById('result');
+            console.log('checkSpelling function called');
+            if (!words.length) {
+                console.error('No words available');
+                return;
+            }
             clearInterval(timer);
-
-            let isCorrect = false;
-            if (userInput === word.word.toLowerCase()) {
-                resultEl.innerText = "✅ Correct!";
-                resultEl.className = "result correct";
-                diamonds = Math.min(maxDiamonds, diamonds + 1);
-                playAudio("Correct!");
-                isCorrect = true;
-            } else {
-                resultEl.innerText = `❌ Incorrect! The correct spelling is "${word.word}".`;
-                resultEl.className = "result incorrect";
-                diamonds = Math.max(0, diamonds - 2);
-                playAudio("Incorrect!");
-            }
-
-            updateDiamondMoving();
-            showDetails(word);
-            document.getElementById('nextBtn').style.display = 'inline-block';
-            await recordActivity(userInput, isCorrect);
-        }
-
-        function nextWord() {
-            rewardLocked = false;
-            current++;
-            if (current >= words_selected.length) {
-                document.querySelector('.container').innerHTML = `<h2>🎉 Amazing! You earned ${diamonds} 💎</h2>`;
+            const userText = userInput.value.trim();
+            if (!userText) {
+                console.warn('No input provided');
                 return;
             }
-            document.getElementById('userInput').value = '';
-            document.getElementById('wordDetails').style.display = 'none';
-            document.getElementById('result').innerText = '';
-            document.getElementById('nextBtn').style.display = 'none';
-            document.getElementById('progress').innerText = `Word ${current + 1} of ${words_selected.length}`;
-            timeLeft = 120;
-            startTimer();
-            updateDiamondMoving();
-            playWord();
-        }
-
-        window.onload = () => {
-            if (!words_selected || words_selected.length === 0) {
-                document.querySelector('.container').innerHTML = "<h3>No words available</h3>";
+            const currentWord = words[current];
+            if (!currentWord || !currentWord.id) {
+                console.error('Invalid word data:', currentWord);
                 return;
             }
-            startTimer();
-            updateDiamondMoving();
-            playWord();
-            document.getElementById('progress').innerText = `Word ${current + 1} of ${words_selected.length}`;
+            const wordId = currentWord.id;
+            const userId = {{ user_id | default (3)
+        }}; // Get user_id from template, default to 3 for testing
 
-            // Enter key triggers check
-            document.getElementById('userInput').addEventListener('keydown', (e) => {
-                if (e.key === "Enter") checkSpelling();
+        console.log('Checking spelling:', { wordId, userId, userText, currentWord: currentWord.word });
+
+        // Call API to check spelling and save activity
+        try {
+            const response = await fetch('/spell_mastery/check', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    word_id: wordId,
+                    user_input: userText,
+                    user_id: userId
+                })
             });
 
-            document.getElementById('checkBtn').addEventListener('click', checkSpelling);
-        };
+            console.log('API Response status:', response.status);
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('API Error:', response.status, errorText);
+                showIncorrect(`Error: ${response.status} ${errorText}`);
+                return;
+            }
+
+            const result = await response.json();
+            console.log('API Result:', result);
+
+            if (result.error) {
+                console.error('Error:', result.error);
+                showIncorrect(`Error: ${result.error}`);
+                return;
+            }
+
+            // Use the result from the API
+            if (result.is_correct) {
+                showCorrect();
+            } else {
+                showIncorrect(`❌ Incorrect! Correct spelling: "${currentWord.word}"`);
+            }
+        } catch (error) {
+            console.error('Failed to save activity:', error);
+            // Fallback to client-side check if API fails
+            const userTextLower = userText.toLowerCase();
+            const wordLower = (currentWord.word || "").toLowerCase();
+            if (userTextLower === wordLower && wordLower !== "") {
+                showCorrect();
+            } else {
+                showIncorrect(`❌ Incorrect! Correct spelling: "${currentWord.word}"`);
+            }
+        }
+        }
+
+        function showCorrect() {
+            diamonds++;
+            updateDiamonds();              // update count immediately (visual)
+            showResult("Correct!", true);
+            playAudio("Correct");
+            sparkleDiamonds();             // glow the diamonds bar
+            flyDiamonds(6);                // flying diamonds animation (6 little diamonds)
+        }
+
+        function showIncorrect(msg) {
+            diamonds = Math.max(0, diamonds - 2);
+            updateDiamonds();
+            showResult(msg, false);
+            playAudio("Incorrect");
+        }
+
+        function showResult(msg, isCorrect) {
+            resultEl.textContent = msg;
+            resultEl.style.color = isCorrect ? "#28a745" : "#ff4444";
+            showDetails();                  // reveal right panel
+            moveGameToLeft();               // animate container left so details appear
+            nextBtn.style.display = "inline-block";
+        }
+
+        // -------------------- Word Details panel --------------------
+        function showDetails() {
+            const w = words[current] || {};
+            wordDetailsContent.innerHTML = `
+                <p><span class="label">Word:</span> ${escapeHtml(w.word || "")}</p>
+                <p><span class="label">Definition:</span> ${escapeHtml(w.definition || "")}</p>
+                <p><span class="label">Origin:</span> ${escapeHtml(w.language_origin || "")}</p>
+                <p><span class="label">Part of Speech:</span> ${escapeHtml(w.part_of_speech || "")}</p>
+                <p><span class="label">Example:</span> ${escapeHtml(w.example || "")}</p>
+                <p><span class="label">Root:</span> ${escapeHtml(w.root_word || "")}</p>
+                <p><span class="label">Prefixes/Suffixes:</span> ${escapeHtml(w.prefixes_suffixes || "")}</p>
+                <p><span class="label">Bee Level:</span> ${escapeHtml(w.bee_level || "")}</p>
+            `;
+            detailsPanel.classList.add("show");
+            detailsPanel.setAttribute("aria-hidden", "false");
+            detailsPanel.style.opacity = "1";
+            // sparkle effect briefly
+            detailsPanel.style.boxShadow = "0 0 30px #ff66a3, 0 0 60px #ff99cc";
+            setTimeout(() => detailsPanel.style.boxShadow = "0 10px 30px rgba(0,0,0,0.12)", 900);
+        }
+
+        function hideDetails() {
+            detailsPanel.classList.remove("show");
+            detailsPanel.setAttribute("aria-hidden", "true");
+            detailsPanel.style.opacity = "0";
+            wordDetailsContent.innerHTML = "";
+        }
+
+        // -------------------- Slide game left / center --------------------
+        // Move the container to the left edge (keeping same top) so right panel is visible.
+        function moveGameToLeft() {
+            // compute where the container's left should be: small left margin (20)
+            const targetLeft = 28; // px from left of viewport
+            // current container rectangle (centered)
+            const rect = container.getBoundingClientRect();
+            // current left position
+            const currentLeft = rect.left;
+            // compute translation needed relative to current transform
+            // existing transform may be none -> get computed translateX
+            const computed = window.getComputedStyle(container).transform;
+            let existingX = 0;
+            if (computed && computed !== "none") {
+                const match = computed.match(/matrix\(([-\d., ]+)\)/);
+                if (match) {
+                    const parts = match[1].split(',');
+                    existingX = parseFloat(parts[4]) || 0;
+                }
+            }
+            // We want container's left to equal targetLeft -> translateX by (targetLeft - currentLeft)
+            const dx = targetLeft - currentLeft + existingX;
+            container.style.transition = 'transform 600ms cubic-bezier(.22,.9,.3,1)';
+            container.style.transform = `translate(${dx}px, -50%)`;
+        }
+
+        // move container back to perfectly centered
+        function moveGameToCenter() {
+            container.style.transition = 'transform 600ms cubic-bezier(.22,.9,.3,1)';
+            container.style.transform = 'translate(-50%, -50%)';
+        }
+
+        // -------------------- Next word --------------------
+        function nextWord() {
+            current++;
+            if (current >= words.length) {
+                container.innerHTML = `<h2 style="margin-top:30px;">🎉 You earned ${diamonds} 💎!</h2>`;
+                hideDetails();
+                return;
+            }
+            // reset UI
+            userInput.value = "";
+            resultEl.textContent = "";
+            nextBtn.style.display = "none";
+            progressEl.textContent = `Word ${current + 1} of ${words.length}`;
+            hideDetails();
+            moveGameToCenter();
+            timeLeft = 120;
+            updateTimerUI();
+            startTimer();
+            playWord();
+        }
+
+        // -------------------- Diamonds bar logic --------------------
+        function updateDiamonds() {
+            diamondCountEl.textContent = `${diamonds} 💎`;
+            const barWidth = 276;
+            const leftPos = Math.min((diamonds / maxDiamonds) * barWidth, barWidth);
+            diamondMoving.style.left = `${leftPos}px`;
+        }
+
+        function sparkleDiamonds() {
+            diamondsBarContainer.style.boxShadow = "0 0 20px #ff66a3, 0 0 40px #ff99cc";
+            setTimeout(() => diamondsBarContainer.style.boxShadow = "", 800);
+        }
+
+        // -------------------- Flying diamonds animation --------------------
+        // Count = how many small diamonds to animate
+        function flyDiamonds(count = 6) {
+            // compute start point (center of container)
+            const startRect = container.getBoundingClientRect();
+            const startX = startRect.left + startRect.width / 2;
+            const startY = startRect.top + startRect.height / 2 - 40; // slightly above center
+
+            // compute target point (center of diamonds bar)
+            const targetRect = diamondsBarContainer.getBoundingClientRect();
+            const targetX = targetRect.left + targetRect.width / 2;
+            const targetY = targetRect.top + targetRect.height / 2;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'flying-diamond';
+                el.textContent = '💎';
+                document.body.appendChild(el);
+
+                // stagger start positions slightly and rotation
+                const offsetX = (Math.random() - 0.5) * 80;
+                const offsetY = (Math.random() - 0.5) * 40;
+                const delay = i * 80;
+
+                el.style.left = `${startX + offsetX}px`;
+                el.style.top = `${startY + offsetY}px`;
+                el.style.opacity = '0';
+                el.style.transform = 'translate3d(0,0,0) scale(0.8)';
+                el.style.transition = `transform 900ms cubic-bezier(.2,.9,.25,1) ${delay}ms, opacity 300ms ${delay}ms`;
+
+                // trigger initial fade-in
+                requestAnimationFrame(() => {
+                    el.style.opacity = '1';
+                });
+
+                // after a short delay move it to target
+                setTimeout(() => {
+                    const jitterX = (Math.random() - 0.5) * 20;
+                    const jitterY = (Math.random() - 0.5) * 20;
+                    const midX = (startX + targetX) / 2 + (Math.random() - 0.5) * 200;
+                    const midY = startY - 120 + (Math.random() * -60);
+
+                    // We animate by setting transform to translate differences
+                    const dx = (targetX + jitterX) - (startX + offsetX);
+                    const dy = (targetY + jitterY) - (startY + offsetY);
+
+                    el.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.4)`;
+                    el.style.opacity = '0.0';
+
+                    // cleanup after animation
+                    setTimeout(() => {
+                        try { el.remove(); } catch (e) { /* ignore */ }
+                    }, 1100 + delay);
+                }, 40 + delay);
+            }
+
+            // after the diamonds finished, we do a tiny bounce/glow effect on the diamonds bar
+            setTimeout(() => {
+                diamondsBarContainer.style.transform = 'translateY(-6px)';
+                diamondsBarContainer.style.transition = 'transform 220ms ease';
+                setTimeout(() => { diamondsBarContainer.style.transform = ''; }, 220);
+            }, 1100);
+        }
+
+        // -------------------- Helpers --------------------
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // -------------------- Initialization & event wiring --------------------
+        function initGameAfterModal() {
+            // wire buttons
+            checkBtn.addEventListener('click', checkSpelling);
+            nextBtn.addEventListener('click', nextWord);
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') checkSpelling();
+            });
+
+            // start first word (the modal will call play/start)
+            if (!words.length) {
+                container.innerHTML = "<h3>No words available</h3>";
+                return;
+            }
+            progressEl.textContent = `Word ${current + 1} of ${words.length}`;
+        }
+
+        // -------------------- Start modal actions --------------------
+        (function setupModal() {
+            const modal = document.getElementById('startModal');
+            const yes = document.getElementById('startYes');
+            const no = document.getElementById('startNo');
+
+            // hide game until user clicks yes
+            container.style.visibility = 'hidden';
+            detailsPanel.style.opacity = 0;
+            yes.addEventListener('click', () => {
+                modal.style.display = 'none';
+                container.style.visibility = 'visible';
+                // initialize UI
+                initGameAfterModal();
+                startTimer();
+                updateDiamonds();
+                playWord();
+            });
+            no.addEventListener('click', () => {
+                // redirect back to landing as requested
+                window.location.href = '/landing';
+            });
+        })();
+
+        // -------------------- Expose some functions globally used by inline buttons --------------------
+        window.playWord = playWord;
+        window.playField = playField;
+
+        // -------------------- Ensure window resize keeps centering correct --------------------
+        window.addEventListener('resize', () => {
+            // when window resized, if container transform is 'translate(-50%,-50%)' do nothing.
+            // If it has px translate, recompute to keep it stuck at left margin
+            const t = container.style.transform || '';
+            if (!t || t.includes('-50%')) return;
+            // recompute left target to remain at same left margin (we just call moveGameToLeft which will recalc)
+            moveGameToLeft();
+        });
     </script>
 </body>
 
